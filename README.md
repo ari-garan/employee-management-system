@@ -247,42 +247,49 @@ The solution has `<Nullable>enable</Nullable>` enforced across all projects:
 
 ## 9. Day 1 Deliverable: 3 Sample CLI Inputs & Outputs
 
+The examples below reflect the current `--demo` output. The employee selected for the leave example can vary because the in-memory repository does not guarantee enumeration order.
+
 ### Sample 1: Department Analytics & Budget Utilization (Option 1)
 ```text
 === 1. DEPARTMENT ANALYTICS & BUDGET UTILIZATION ===
-Dept Name                  Code   Budget       Committed    Remaining    Util %  Staff Active Avg Salary   
-----------------------------------------------------------------------------------------------------------
-Engineering & Technology   Eng    $1,500,000   $517,000     $983,000     34.5%   4     4      $129,250    
-People & Culture           HR     $500,000     $115,000     $385,000     23.0%   1     1      $115,000    
-Finance & Accounting       Fin    $650,000     $0           $650,000      0.0%   0     0      $0          
-Product & Marketing        Mkt    $550,000     $0           $550,000      0.0%   0     0      $0          
+Department Name            Code         Budget    Committed   Utilized  Staff   Avg Salary
+------------------------------------------------------------------------------------------
+Engineering & Technology   Engineering  ₹ 15,00,000   ₹ 6,52,200      43.5%      5   ₹ 1,30,440
+People & Culture           HumanResources   ₹ 5,00,000   ₹ 1,83,000      36.6%      2     ₹ 91,500
+Finance & Accounting       Finance   ₹ 6,50,000     ₹ 88,000      13.5%      1     ₹ 88,000
+Product & Marketing        Marketing   ₹ 5,50,000     ₹ 72,000      13.1%      1     ₹ 72,000
 ```
 
 ### Sample 2: Polymorphic Bonus Calculations (Option 4)
 ```text
 === 4. POLYMORPHIC BONUS CALCULATION DEMONSTRATION ===
-Company Performance Multiplier: 1.0x vs 1.25x
+ Demonstrating how FullTimeEmployee, Manager, and Contractor each calculate bonuses differently:
 
-Name               Type         Base Salary   Bonus (1.0x)  Bonus (1.25x)
+Name               Type            Base Salary   Bonus (1.0x)  Bonus (1.25x)
 ----------------------------------------------------------------------------
-Sarah Connor       Manager         $145,000        $43,000        $50,250
-Michael Scott      Manager         $115,000        $37,000        $42,750
-Elena Rostova      FullTime        $160,000        $16,000        $20,000
-Alice Smith        FullTime        $120,000        $12,000        $15,000
-Bob Jones          FullTime         $92,000         $9,200        $11,500
-David Kim          Contractor      $104,000         $3,120         $3,120
+Pam Beesly         FullTime           ₹ 68,000        ₹ 6,800        ₹ 8,500
+Sarah Connor       Manager          ₹ 1,45,000       ₹ 43,000       ₹ 50,250
+Bob Jones          FullTime           ₹ 92,000        ₹ 9,200       ₹ 11,500
+Kelly Kapoor       FullTime           ₹ 72,000        ₹ 7,200        ₹ 9,000
+David Kim          Contractor       ₹ 1,35,200        ₹ 4,056        ₹ 4,056
+Oscar Martinez     FullTime           ₹ 88,000        ₹ 8,800       ₹ 11,000
+Elena Rostova      FullTime         ₹ 1,60,000       ₹ 16,000       ₹ 20,000
+Michael Scott      Manager          ₹ 1,15,000       ₹ 37,000       ₹ 42,750
+Alice Smith        FullTime         ₹ 1,20,000       ₹ 12,000       ₹ 15,000
 ```
 
 ### Sample 3: Leave Request and Balance Tracking (Option 6)
 ```text
 === 6. LEAVE / PTO MANAGEMENT (STATUS & BALANCE TRACKING) ===
-1. Testing Leave Request for Full-Time Employee: Alice Smith
-   Initial Status: Active, Starting Remaining PTO: 22 days
-   Action: Requesting 5 days of PTO...
-   -> New Status: OnLeave, Remaining PTO: 17 days (Deducted successfully)
+ Objective: Demonstrate domain state transitions, balance guards, and custom exceptions.
 
-2. Testing Over-Allowance Guard (Requesting 30 days when only 17 remain)...
-   -> [GUARD TRIGGERED] InsufficientLeaveBalanceException: Cannot grant 30 days of leave. Only 17 paid time off days remaining.
+1. Testing Leave Request for Full-Time Employee: Oscar Martinez
+   Initial Status: Active, Starting Remaining PTO: 20 days
+   Action: Requesting 5 days of PTO...
+   -> New Status: OnLeave, Remaining PTO: 15 days (Deducted successfully)
+
+2. Testing Over-Allowance Guard (Requesting 30 days when only 15 remain)...
+   -> [GUARD TRIGGERED] InsufficientLeaveBalanceException: Cannot grant 30 days of leave. Only 15 paid time off days remaining.
 
 3. Testing Return From Leave...
    -> Restored Status: Active (Employee back to Active duty)
