@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EmployeeManagement.Services\EmployeeManagement.Services.csproj" />
+    <ProjectReference Include="..\EmployeeManagement.Infrastructure\EmployeeManagement.Infrastructure.csproj" />
     <ProjectReference Include="..\EmployeeManagement.Domain\EmployeeManagement.Domain.csproj" />
   </ItemGroup>
 

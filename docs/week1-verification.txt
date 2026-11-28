@@ -1,0 +1,67 @@
+﻿Week 1 end-to-end verification (Release)
+
+Command: dotnet test .\EmployeeManagement.sln --no-restore -c Release -m:1 /nr:false
+  EmployeeManagement.Domain -> D:\employee-management-system\src\EmployeeManagement.Domain\bin\Release\net8.0\EmployeeManagement.Domain.dll
+  EmployeeManagement.Services -> D:\employee-management-system\src\EmployeeManagement.Services\bin\Release\net8.0\EmployeeManagement.Services.dll
+  EmployeeManagement.Infrastructure -> D:\employee-management-system\src\EmployeeManagement.Infrastructure\bin\Release\net8.0\EmployeeManagement.Infrastructure.dll
+  EmployeeManagement.Tests -> D:\employee-management-system\tests\EmployeeManagement.Tests\bin\Release\net8.0\EmployeeManagement.Tests.dll
+Test run for D:\employee-management-system\tests\EmployeeManagement.Tests\bin\Release\net8.0\EmployeeManagement.Tests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.2 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 91 ms - EmployeeManagement.Tests.dll (net8.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.
+Test exit code: 0
+
+Command: dotnet build .\EmployeeManagement.sln --no-restore -c Release -m:1 /nr:false
+  EmployeeManagement.Domain -> D:\employee-management-system\src\EmployeeManagement.Domain\bin\Release\net8.0\EmployeeManagement.Domain.dll
+  EmployeeManagement.Infrastructure -> D:\employee-management-system\src\EmployeeManagement.Infrastructure\bin\Release\net8.0\EmployeeManagement.Infrastructure.dll
+  EmployeeManagement.Services -> D:\employee-management-system\src\EmployeeManagement.Services\bin\Release\net8.0\EmployeeManagement.Services.dll
+  EmployeeManagement.ConsoleApp -> D:\employee-management-system\src\EmployeeManagement.ConsoleApp\bin\Release\net8.0\EmployeeManagement.ConsoleApp.dll
+  EmployeeManagement.Tests -> D:\employee-management-system\tests\EmployeeManagement.Tests\bin\Release\net8.0\EmployeeManagement.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.28
+Build exit code: 0
+
+Command: dotnet run --project .\src\EmployeeManagement.ConsoleApp --no-build --no-restore -c Release -- --demo
+Week 1 C# console app: employees, collections, LINQ, and async work
+
+Employees sorted by name:
+- Pam Beesly (Staff), pam@example.com, salary ₹ 68,000
+- Manager: Sarah Connor, sarah@example.com, salary ₹ 1,45,000
+- Bob Jones (Staff), bob@example.com, salary ₹ 92,000
+- Alice Smith (Staff), alice@example.com, salary ₹ 1,20,000
+
+Search results for 'Smith':
+- Alice Smith (Staff)
+
+Employees per department:
+- Engineering: 3
+- People: 1
+
+Eight LINQ exercises:
+1. Filter by department: 1 employees
+2. Project labels: Pam Beesly (Staff); Manager: Sarah Connor; Bob Jones (Staff); Alice Smith (Staff)
+3. Sort by name: Pam Beesly, Sarah Connor, Bob Jones, Alice Smith
+4. Group/count by department: 059509e5-6c24-489c-ae21-ce99acb0657a: 1, e7c100d0-ae0e-4be0-b0fd-bb8c77308962: 3
+5. Search 'smith': 1 match(es)
+6. Distinct departments: 2
+7. Any in selected department: True
+8. All emails use example.com: True
+Async processing (cancellation example):
+Processed Pam Beesly
+Processing cancelled.
+
+Week 1 coding exercises:
+Concatenation of Array: [1, 2, 1, 1, 2, 1]
+Number of Steps: 6
+Contains Duplicate: True
+Maximum Stock Profit: 5
+Valid Anagram: True
+Demo exit code: 0

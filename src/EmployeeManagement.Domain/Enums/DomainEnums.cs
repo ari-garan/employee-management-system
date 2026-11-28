@@ -3,30 +3,11 @@ namespace EmployeeManagement.Domain.Enums;
 public enum DepartmentCode
 {
     Engineering,
-    HumanResources,
-    Finance,
-    Marketing,
-    Operations
+    People
 }
 
-public enum EmploymentStatus
+public enum EmployeeRole
 {
-    Active,
-    Probationary,
-    OnLeave,
-    Terminated
+    Staff,
+    Manager
 }
-
-public enum RoleType
-{
-    JuniorEngineer,
-    SoftwareEngineer,
-    SeniorEngineer,
-    StaffEngineer,
-    EngineeringManager,
-    HrSpecialist,
-    FinancialAnalyst,
-    MarketingSpecialist,
-    Director
-}
-

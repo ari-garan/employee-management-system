@@ -1,70 +1,36 @@
-using EmployeeManagement.Domain.Enums;
+using EmployeeManagement.Domain.Entities;
 using EmployeeManagement.Domain.Interfaces;
-using EmployeeManagement.Services.DTOs;
 using EmployeeManagement.Services.Interfaces;
 
 namespace EmployeeManagement.Services.Implementations;
 
-public class DepartmentService : IDepartmentService
+public sealed class DepartmentService : IDepartmentService
 {
-    private readonly IDepartmentRepository _departmentRepo;
-    private readonly IEmployeeRepository _employeeRepo;
+    private readonly IDepartmentRepository _departments;
+    private readonly IEmployeeRepository _employees;
 
-    public DepartmentService(IDepartmentRepository departmentRepo, IEmployeeRepository employeeRepo)
+    public DepartmentService(IDepartmentRepository departments, IEmployeeRepository employees)
     {
-        _departmentRepo = departmentRepo ?? throw new ArgumentNullException(nameof(departmentRepo));
-        _employeeRepo = employeeRepo ?? throw new ArgumentNullException(nameof(employeeRepo));
+        _departments = departments ?? throw new ArgumentNullException(nameof(departments));
+        _employees = employees ?? throw new ArgumentNullException(nameof(employees));
     }
 
-    public async Task<IReadOnlyList<DepartmentSummaryDto>> GetDepartmentSummariesAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Department>> GetDepartmentsAsync(CancellationToken cancellationToken = default) =>
+        _departments.GetAllAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<(string DepartmentName, int EmployeeCount)>> GetEmployeeCountsAsync(
+        CancellationToken cancellationToken = default)
     {
-        var departments = await _departmentRepo.GetAllAsync(cancellationToken);
-        var employees = await _employeeRepo.GetAllAsync(cancellationToken);
+        var departments = await _departments.GetAllAsync(cancellationToken);
+        var employeesByDepartment = (await _employees.GetAllAsync(cancellationToken))
+            .GroupBy(employee => employee.DepartmentId)
+            .ToDictionary(group => group.Key, group => group.Count());
 
-        // Group employees by DepartmentId using LINQ
-        var employeesByDept = employees
-            .GroupBy(e => e.DepartmentId)
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        var summaries = new List<DepartmentSummaryDto>();
-
-        foreach (var dept in departments)
-        {
-            var deptEmployees = employeesByDept.TryGetValue(dept.Id, out var emps)
-                ? emps
-                : new List<Domain.Entities.Employee>();
-
-            var totalCommitted = deptEmployees.Sum(e => e.Compensation.AnnualBaseSalary);
-            var remaining = dept.AnnualBudget - totalCommitted;
-            var utilPct = dept.AnnualBudget > 0 ? (totalCommitted / dept.AnnualBudget) * 100m : 0m;
-
-            var activeCount = deptEmployees.Count(e => e.Status == EmploymentStatus.Active);
-            var avgSalary = deptEmployees.Count > 0 ? deptEmployees.Average(e => e.Compensation.AnnualBaseSalary) : 0m;
-            var minSalary = deptEmployees.Count > 0 ? deptEmployees.Min(e => e.Compensation.AnnualBaseSalary) : 0m;
-            var maxSalary = deptEmployees.Count > 0 ? deptEmployees.Max(e => e.Compensation.AnnualBaseSalary) : 0m;
-
-            summaries.Add(new DepartmentSummaryDto(
-                dept.Id,
-                dept.Name,
-                dept.Code.ToString(),
-                dept.AnnualBudget,
-                totalCommitted,
-                remaining,
-                Math.Round(utilPct, 2),
-                deptEmployees.Count,
-                activeCount,
-                Math.Round(avgSalary, 2),
-                minSalary,
-                maxSalary));
-        }
-
-        return summaries.OrderByDescending(s => s.TotalCommittedSalaries).ToList();
-    }
-
-    public async Task<DepartmentSummaryDto?> GetDepartmentSummaryByIdAsync(Guid departmentId, CancellationToken cancellationToken = default)
-    {
-        var summaries = await GetDepartmentSummariesAsync(cancellationToken);
-        return summaries.FirstOrDefault(s => s.DepartmentId == departmentId);
+        return departments
+            .OrderBy(department => department.Name)
+            .Select(department => (
+                department.Name,
+                employeesByDepartment.GetValueOrDefault(department.Id)))
+            .ToList();
     }
 }
-
