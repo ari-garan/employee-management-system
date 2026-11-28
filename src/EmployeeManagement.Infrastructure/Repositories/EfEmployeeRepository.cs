@@ -54,6 +54,7 @@ public sealed class EfEmployeeRepository(EmployeeManagementDbContext db) : IEmpl
 
         var count = await query.CountAsync(cancellationToken);
         var items = await query.OrderBy(x => x.LastName).ThenBy(x => x.FirstName)
+            .ThenBy(x => x.Id)
             .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
         return (items, count);
     }

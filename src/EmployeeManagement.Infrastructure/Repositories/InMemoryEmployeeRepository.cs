@@ -18,7 +18,9 @@ public sealed class InMemoryEmployeeRepository : InMemoryRepository<Employee>, I
         if (departmentId is not null)
             query = query.Where(employee => employee.DepartmentId == departmentId.Value);
 
-        var ordered = query.OrderBy(employee => employee.LastName).ThenBy(employee => employee.FirstName);
+        var ordered = query.OrderBy(employee => employee.LastName)
+            .ThenBy(employee => employee.FirstName)
+            .ThenBy(employee => employee.Id.ToString(), StringComparer.Ordinal);
         var count = ordered.Count();
         return (ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList(), count);
     }

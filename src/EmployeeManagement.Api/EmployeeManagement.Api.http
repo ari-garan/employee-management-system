@@ -4,6 +4,9 @@
 ### Public OpenAPI resource list
 GET {{baseUrl}}/api/employees?page=1&pageSize=10
 
+### Database readiness check
+GET {{baseUrl}}/health
+
 ### Unauthenticated request: expect 401
 POST {{baseUrl}}/api/employees
 Content-Type: application/json

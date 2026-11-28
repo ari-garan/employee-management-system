@@ -1,0 +1,28 @@
+Week 3 local verification
+========================
+
+Run date: 2026-11-28
+Branch: feature/week-three
+Configuration: Release
+
+Commands run from the repository root:
+  dotnet build .\EmployeeManagement.sln --no-restore -c Release
+  dotnet test .\EmployeeManagement.sln --no-restore -c Release
+
+Results:
+  Build: passed; 0 warnings; 0 errors.
+  Tests: passed; 24 passed; 0 failed; 0 skipped.
+
+Regression exercise:
+  Temporarily removed the employee ID tie-breaker from pagination ordering.
+  The stable-pagination regression test failed because tied names were no
+  longer returned in deterministic order. Restored the tie-breaker and reran
+  the test successfully.
+
+Runner note:
+  VSTest reports that VSTEST_ARTIFACTS_DIRECTORY is unset and falls back to
+  a user-private temporary directory. This is informational; the build and
+  test commands completed successfully.
+
+Week 3 live Gate 3 presentation and mentor scorecard still require completion;
+see docs/week3-final-assessment.md.

@@ -24,9 +24,11 @@ src/
   EmployeeManagement.ConsoleApp/     Interactive menu and automated demo
   EmployeeManagement.Api/            Week 2 controllers, HTTP contracts, auth, and middleware
 tests/
-  EmployeeManagement.Tests/          Week 1 unit tests
+  EmployeeManagement.Tests/          Week 1 and Week 3 unit/API tests
 docs/
-  week1-verification.txt             Build and demo run evidence
+  week1-verification.txt             Week 1 build and demo evidence
+  week3-*.md                         Week 3 performance, review, and demo guides
+  week3-verification.txt             Week 3 build and test evidence
 ```
 
 The API uses the same domain and service layers, with EF Core SQLite repositories and migrations in Infrastructure.
@@ -249,3 +251,21 @@ Example validation response:
 Request logging middleware records method, path, status, and duration without logging request bodies. Repositories and services are scoped because they use the request-scoped EF `DbContext`. DTO validation is automatic through `[ApiController]`; domain and service errors are converted to consistent Problem Details by the exception handler.
 
 `POST /api/auth/dev-token` issues short-lived Employee or Admin tokens only in Development to exercise `401` and `403` behavior. It is disabled in other environments. Set `Jwt:SigningKey` through User Secrets or the `Jwt__SigningKey` environment variable, use at least 32 random bytes, and never commit the key.
+
+## Week 3 — Testing, performance, and production readiness
+
+Week 3 continues this repository and API. The test project now includes service unit tests and `WebApplicationFactory` API integration tests backed by isolated in-memory SQLite databases. They cover authentication policy results, DTO validation, CRUD, duplicate email, stable paging for tied names, not-found Problem Details, and database health.
+
+Run the full verification from the repository root:
+
+```powershell
+dotnet restore .\EmployeeManagement.sln
+dotnet build .\EmployeeManagement.sln -c Release
+dotnet test .\EmployeeManagement.sln -c Release
+```
+
+The API exposes `GET /health`, which checks database connectivity without returning connection details. Request logging records method, path, final status, and elapsed time; Development settings enable EF command logging without sensitive parameter values. The `dotnet build` and `dotnet test` commands above are the documented local build/test pipeline.
+
+Operational risks to disclose: this training API uses a local SQLite file; contains-name search can scan rows; total-count pagination makes an additional query; and the demo token issuer is Development-only. Page size is capped at 100. See [the data-access review](docs/week3-data-access-review.md) and [final assessment guide](docs/week3-final-assessment.md) for the details and demonstration notes.
+
+Week 3 uses the syllabus-approved EF Core versus Dapper comparison rather than introducing an unneeded Dapper package or claiming an unmeasured benchmark. See [the data-access review](docs/week3-data-access-review.md) for trade-offs, current query behavior, and the contains-search performance risk. [The code-review record](docs/week3-code-review.md) documents three findings, fixes, regression tests, and the injected pagination-ordering exercise. [The final-assessment guide](docs/week3-final-assessment.md) lists known limitations, build/test steps, the five-minute walkthrough, and a scorecard to complete during the live Gate 3 review.
