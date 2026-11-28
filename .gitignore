@@ -18,6 +18,10 @@
 *.snupkg
 .nuget/packages/
 packages/
+employee-management.db
+employee-management.db-shm
+employee-management.db-wal
+.tools/
 
 ## Test results
 TestResults/

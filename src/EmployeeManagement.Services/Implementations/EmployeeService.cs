@@ -17,8 +17,39 @@ public sealed class EmployeeService : IEmployeeService
         return employees.OrderBy(employee => employee.LastName).ThenBy(employee => employee.FirstName).ToList();
     }
 
-    public Task<Employee> AddEmployeeAsync(Employee employee, CancellationToken cancellationToken = default) =>
-        _employees.AddAsync(employee, cancellationToken);
+    public Task<Employee?> GetEmployeeByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        _employees.GetByIdAsync(id, cancellationToken);
+
+    public async Task<Employee> AddEmployeeAsync(Employee employee, CancellationToken cancellationToken = default)
+    {
+        if (await _employees.GetByEmailAsync(employee.Email, cancellationToken) is not null)
+            throw new InvalidOperationException("An employee with this email already exists.");
+        return await _employees.AddAsync(employee, cancellationToken);
+    }
+
+    public async Task UpdateEmployeeAsync(Guid id, string firstName, string lastName, string email, Guid departmentId,
+        EmployeeManagement.Domain.ValueObjects.Compensation compensation,
+        EmployeeManagement.Domain.ValueObjects.Address? address = null, CancellationToken cancellationToken = default)
+    {
+        var employee = await _employees.GetByIdAsync(id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Employee '{id}' was not found.");
+        var existingEmail = await _employees.GetByEmailAsync(email, cancellationToken);
+        if (existingEmail is not null && existingEmail.Id != id)
+            throw new InvalidOperationException("An employee with this email already exists.");
+        employee.UpdateDetails(firstName, lastName, email, departmentId, compensation, address);
+        await _employees.UpdateAsync(employee, cancellationToken);
+    }
+
+    public async Task<bool> DeleteEmployeeAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (await _employees.GetByIdAsync(id, cancellationToken) is null) return false;
+        await _employees.DeleteAsync(id, cancellationToken);
+        return true;
+    }
+
+    public Task<(IReadOnlyList<Employee> Items, int TotalCount)> GetEmployeesPageAsync(
+        string? searchText, Guid? departmentId, int page, int pageSize, CancellationToken cancellationToken = default) =>
+        _employees.GetPageAsync(searchText, departmentId, page, pageSize, cancellationToken);
 
     public async Task<IReadOnlyList<Employee>> SearchEmployeesAsync(string searchText, CancellationToken cancellationToken = default)
     {

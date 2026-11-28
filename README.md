@@ -1,6 +1,6 @@
-# Week 1 C# Practice App
+# Employee Management System — Week 1 and Week 2
 
-A small employee console app for practicing C# and .NET fundamentals. It uses in-memory data only and has no database or hosted service dependency.
+This solution carries the Week 1 C# console practice app into the Week 2 employee REST API. The console app still uses in-memory data; the API uses SQLite persistence.
 
 ## Week 1 learning plan
 
@@ -22,11 +22,14 @@ src/
   EmployeeManagement.Infrastructure/ In-memory repositories and sample data
   EmployeeManagement.Services/       Employee operations and LINQ practice
   EmployeeManagement.ConsoleApp/     Interactive menu and automated demo
+  EmployeeManagement.Api/            Week 2 controllers, HTTP contracts, auth, and middleware
 tests/
   EmployeeManagement.Tests/          Week 1 unit tests
 docs/
   week1-verification.txt             Build and demo run evidence
 ```
+
+The API uses the same domain and service layers, with EF Core SQLite repositories and migrations in Infrastructure.
 
 ## Domain model and object-oriented design
 
@@ -143,3 +146,106 @@ Solutions are in `LeetCodeWeek1.cs`; tests include normal and edge cases.
 - **Debug exercise:** Change `StringComparison.OrdinalIgnoreCase` to `StringComparison.Ordinal` in `SearchByName`, run `dotnet test --filter FullyQualifiedName~LinqExercises_SearchIsCaseInsensitive`, observe the lowercase-search failure, then restore the case-insensitive comparison.
 
 The code and test suite provide review evidence; the learner still needs to complete the live knowledge check and explain the walkthrough.
+
+## Week 2 — REST API, layers, persistence, and authorization
+
+The Week 2 API is a controller-based ASP.NET Core application. Dependencies flow from API to Services and Infrastructure, while both use Domain contracts and entities. Controllers own HTTP concerns and DTO validation; services coordinate domain operations; EF Core repositories persist data in SQLite.
+
+```mermaid
+flowchart LR
+    Client --> Controller[API controllers and DTOs]
+    Controller --> EmployeeService[Employee services]
+    EmployeeService --> EmployeeRepoContract[Domain employee repository interface]
+    DepartmentService[Department service] --> DepartmentRepoContract[Domain department repository interface]
+    DepartmentService --> EmployeeRepoContract
+    EmployeeRepo[EF employee repository] -. implements .-> EmployeeRepoContract
+    DepartmentRepo[EF department repository] -. implements .-> DepartmentRepoContract
+    EmployeeRepo --> DbContext[EF Core DbContext]
+    DepartmentRepo --> DbContext
+    DbContext --> SQLite[(SQLite)]
+```
+
+```mermaid
+flowchart LR
+    Client --> Logging[Request logging]
+    Logging --> Errors[Exception handler]
+    Errors --> Authentication --> Authorization --> Controller[API controller]
+    Controller --> Service[Application service]
+    Service --> Repository[Infrastructure repository]
+    Repository --> Database[(SQLite)]
+```
+
+The first two pipeline stages wrap the endpoint so logs include the final HTTP status.
+
+| Lifetime | Week 2 registration | Why it fits |
+|---|---|---|
+| Transient | `IEmployeeResponseMapper` | Stateless API response mapping; a new lightweight mapper can be created when requested. |
+| Scoped | `EmployeeManagementDbContext`, repositories, employee and department services | One unit of work per HTTP request; these services use the scoped database context. |
+| Singleton | `TimeProvider.System` | Stateless system clock shared safely across requests; used to set JWT expiry. |
+
+### Run the API
+
+Use .NET 8 SDK. Create a development-only signing key in User Secrets; it is not stored in this repository:
+
+```powershell
+$keyBytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($keyBytes)
+$jwtKey = [Convert]::ToBase64String($keyBytes)
+dotnet user-secrets set "Jwt:SigningKey" $jwtKey --project .\src\EmployeeManagement.Api
+Remove-Variable jwtKey, keyBytes, rng
+dotnet run --project .\src\EmployeeManagement.Api
+```
+
+On startup, EF Core applies the checked-in SQLite migrations and seeds Engineering and People departments. The local `employee-management.db` file is ignored by Git. In Development, Swagger UI is available at `http://localhost:5080/swagger`.
+
+Default settings are in `appsettings.json`; `appsettings.Development.json` raises API and EF Core logging for local learning. Production uses the default settings and must receive its signing key from a secret provider or environment variable. Employee list/filter/page queries use `AsNoTracking()` and apply search, department filtering, ordering, count, and page limits in SQLite. Update and delete load tracked entities so EF Core can persist changes. Development EF logs show generated database commands without enabling sensitive-value logging.
+
+To create and apply later schema changes, install the matching EF tool and run:
+
+```powershell
+dotnet tool install --global dotnet-ef --version 8.0.32
+dotnet ef migrations add DescribeYourChange --project .\src\EmployeeManagement.Infrastructure --startup-project .\src\EmployeeManagement.Api --output-dir Data\Migrations
+dotnet ef database update --project .\src\EmployeeManagement.Infrastructure --startup-project .\src\EmployeeManagement.Api
+```
+
+### Endpoints and HTTP behavior
+
+| Endpoint | Behavior | Access |
+|---|---|---|
+| `GET /api/employees?page=1&pageSize=20` | Filter by `search` and/or `departmentId`; returns a page and total count | Public |
+| `GET /api/employees/{id}` | Get one employee | Public |
+| `GET /api/departments` | List seeded departments | Public |
+| `POST /api/employees` | Create an employee; validates fields, department, and unique email | Admin role |
+| `PUT /api/employees/{id}` | Update an employee; role changes are rejected | Admin role |
+| `DELETE /api/employees/{id}` | Delete an employee | Admin role |
+| `GET /api/employees/management-summary` | Protected management summary | Admin role |
+
+The API returns `201 Created` for a successful create, `204 No Content` for update/delete, `400` validation Problem Details, `401` when a protected route has no valid token, `403` when the token lacks the Admin role, `404` for missing records, and `409` for a duplicate email. `EmployeeManagement.Api.http` contains a walkthrough for these responses, including an unauthenticated request, a forbidden Employee token, and successful Admin operations. Swagger documents the Bearer scheme and request/response models.
+
+| Status | Example |
+|---:|---|
+| `200` | List, filter, or retrieve employees/departments |
+| `201` | Employee created; response includes its URL and representation |
+| `204` | Employee updated or deleted |
+| `400` | Invalid DTO, page arguments, role, or department reference; returned as validation Problem Details |
+| `401` | Protected operation called without a valid bearer token |
+| `403` | Valid Employee token used for an Admin-only operation |
+| `404` | Employee ID does not exist |
+| `409` | Email already belongs to another employee |
+
+Example validation response:
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Email": ["The Email field is not a valid e-mail address."]
+  }
+}
+```
+
+Request logging middleware records method, path, status, and duration without logging request bodies. Repositories and services are scoped because they use the request-scoped EF `DbContext`. DTO validation is automatic through `[ApiController]`; domain and service errors are converted to consistent Problem Details by the exception handler.
+
+`POST /api/auth/dev-token` issues short-lived Employee or Admin tokens only in Development to exercise `401` and `403` behavior. It is disabled in other environments. Set `Jwt:SigningKey` through User Secrets or the `Jwt__SigningKey` environment variable, use at least 32 random bytes, and never commit the key.

@@ -18,6 +18,9 @@ public sealed class DepartmentService : IDepartmentService
     public Task<IReadOnlyList<Department>> GetDepartmentsAsync(CancellationToken cancellationToken = default) =>
         _departments.GetAllAsync(cancellationToken);
 
+    public async Task<bool> DepartmentExistsAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await _departments.GetByIdAsync(id, cancellationToken) is not null;
+
     public async Task<IReadOnlyList<(string DepartmentName, int EmployeeCount)>> GetEmployeeCountsAsync(
         CancellationToken cancellationToken = default)
     {

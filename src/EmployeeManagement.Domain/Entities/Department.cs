@@ -6,8 +6,8 @@ namespace EmployeeManagement.Domain.Entities;
 /// <summary>A department has a name and a simple code used by the sample application.</summary>
 public class Department : BaseEntity
 {
-    public string Name { get; }
-    public DepartmentCode Code { get; }
+    public string Name { get; private set; }
+    public DepartmentCode Code { get; private set; }
 
     public Department(string name, DepartmentCode code)
     {

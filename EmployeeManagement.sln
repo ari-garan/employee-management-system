@@ -17,6 +17,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{3CA5A3E0
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.Tests", "tests\EmployeeManagement.Tests\EmployeeManagement.Tests.csproj", "{A262B7F5-46CC-4950-B736-61C4DB6A0F31}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.Api", "src\EmployeeManagement.Api\EmployeeManagement.Api.csproj", "{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -46,6 +48,10 @@ Global
 		{A262B7F5-46CC-4950-B736-61C4DB6A0F31}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A262B7F5-46CC-4950-B736-61C4DB6A0F31}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A262B7F5-46CC-4950-B736-61C4DB6A0F31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{4CD248FB-FFE0-466D-97C3-9C0BFD377787} = {41D355FD-2658-4F37-89EE-C724304CAA73}
@@ -53,5 +59,6 @@ Global
 		{995814AA-81AB-4662-AC27-03F1AB3917CE} = {41D355FD-2658-4F37-89EE-C724304CAA73}
 		{44F1D84E-950C-478E-8C1E-6B53F79A8EF5} = {41D355FD-2658-4F37-89EE-C724304CAA73}
 		{A262B7F5-46CC-4950-B736-61C4DB6A0F31} = {3CA5A3E0-5C18-4019-B94E-46BA1E5617DD}
+		{FB476A39-ED4A-48D1-A980-A0CD8ED97DCF} = {41D355FD-2658-4F37-89EE-C724304CAA73}
 	EndGlobalSection
 EndGlobal

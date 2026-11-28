@@ -1,0 +1,96 @@
+@baseUrl = http://localhost:5080
+@engineeringDepartmentId = b661be5d-84ef-4af1-97e2-beb295c7377c
+
+### Public OpenAPI resource list
+GET {{baseUrl}}/api/employees?page=1&pageSize=10
+
+### Unauthenticated request: expect 401
+POST {{baseUrl}}/api/employees
+Content-Type: application/json
+
+{
+  "firstName": "Jamie",
+  "lastName": "Nguyen",
+  "email": "jamie.nguyen@example.com",
+  "departmentId": "{{engineeringDepartmentId}}",
+  "baseSalary": 80000,
+  "currency": "USD",
+  "role": "Staff"
+}
+
+### Issue a short-lived development-only Employee token
+# @name employeeToken
+POST {{baseUrl}}/api/auth/dev-token
+Content-Type: application/json
+
+{
+  "role": "Employee"
+}
+
+### Employee role is authenticated but not authorized: expect 403
+POST {{baseUrl}}/api/employees
+Authorization: Bearer {{employeeToken.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jamie",
+  "lastName": "Nguyen",
+  "email": "jamie.nguyen@example.com",
+  "departmentId": "{{engineeringDepartmentId}}",
+  "baseSalary": 80000,
+  "currency": "USD",
+  "role": "Staff"
+}
+
+### Issue a short-lived development-only Admin token
+# @name adminToken
+POST {{baseUrl}}/api/auth/dev-token
+Content-Type: application/json
+
+{
+  "role": "Admin"
+}
+
+### Create an employee (201)
+# @name createEmployee
+POST {{baseUrl}}/api/employees
+Authorization: Bearer {{adminToken.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jamie",
+  "lastName": "Nguyen",
+  "email": "jamie.nguyen@example.com",
+  "departmentId": "{{engineeringDepartmentId}}",
+  "baseSalary": 80000,
+  "currency": "USD",
+  "role": "Staff"
+}
+
+### Filter and paginate
+GET {{baseUrl}}/api/employees?search=Jamie&departmentId={{engineeringDepartmentId}}&page=1&pageSize=5
+
+### Get the created employee
+GET {{baseUrl}}/api/employees/{{createEmployee.response.body.$.id}}
+
+### Update the created employee (204)
+PUT {{baseUrl}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{adminToken.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jamie",
+  "lastName": "Nguyen",
+  "email": "jamie.nguyen@example.com",
+  "departmentId": "{{engineeringDepartmentId}}",
+  "baseSalary": 85000,
+  "currency": "USD",
+  "role": "Staff"
+}
+
+### Delete the created employee (204)
+DELETE {{baseUrl}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{adminToken.response.body.$.accessToken}}
+
+### The deleted employee returns a Problem Details response (404)
+GET {{baseUrl}}/api/employees/{{createEmployee.response.body.$.id}}
